@@ -31,9 +31,11 @@
 
 每行对应一个条款片段，按产品、场景和案例属性组织。「片段包含内容」列展示切分范围。比如 `A-01` 把住院给付、等待期和既往症免责保存在同一个片段里，检索到保障责任时也能一起核对适用条件。
 
-[![根据 Notion 实际记录排版的青禾医疗 A 条款样例，包含场景、案例属性和片段范围](evidence/notion-chunking.png)](evidence/notion-chunking.png)
+[打开截图对应的 Notion 按产品视图](https://app.notion.com/p/42a86db8cac081b0ad97c3d6ffda693a?v=42a86db8cac081709f2c000cda81dae9) · [查看原尺寸截图](https://raw.githubusercontent.com/seanfan1228-a11y/insurance-rag-python/main/evidence/notion-chunking.png)
 
-图中选取了 Notion 条款库的实际样例记录。条款 ID 在 Notion、Dify 和在线 Demo 中对应一致。[Notion 知识库首页](https://app.notion.com/p/42a86db8cac08000a50cdbe78b10f120) · [条款片段库](https://app.notion.com/p/42a86db8cac081b0ad97c3d6ffda693a?v=42a86db8cac081709f2c000cda81dae9)
+[![Notion 按产品视图原页面截图，展示青禾医疗 A 的分类标签和片段范围](evidence/notion-chunking.png)](https://raw.githubusercontent.com/seanfan1228-a11y/insurance-rag-python/main/evidence/notion-chunking.png)
+
+截图取自「按产品」视图的青禾医疗 A 分组。条款 ID 在 Notion、Dify 和在线 Demo 中对应一致。[Notion 知识库首页](https://app.notion.com/p/42a86db8cac08000a50cdbe78b10f120)
 
 Dify 和 Notion 原页面按各自的工作区权限访问。流程图和合成条款展示可在本页直接查看。
 
