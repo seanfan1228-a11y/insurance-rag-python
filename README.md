@@ -17,17 +17,42 @@
 
 ### Dify 工作流
 
-输入问题后，先按产品和场景收窄检索范围，再做 TF-IDF Top-K 排序和证据组装。证据齐全时生成带条款 ID 的摘录并校验引用，证据有缺口时输出追问或人工复核原因。截图按执行顺序分两行展示 Dify 中可试跑的工作流。
+从保单准备到问答输出的流程如下。原生版的模型与知识库绑定仍待配置。
 
-[![Dify 工作流，从产品与场景路由到引用校验和复核分支](evidence/dify-workflow.png)](evidence/dify-workflow.png)
+```mermaid
+flowchart TD
+    DOC["保单解析并保留条款层级"] --> CHUNK["按条款边界切分，标注产品、场景和案例属性"]
+    CHUNK --> KB["索引与知识库"]
+    QUERY["用户提问"] --> PRODUCT{"是否识别出唯一产品？"}
+    PRODUCT -->|产品缺失或不明确| ASK["追问产品"]
+    PRODUCT -->|已确认| SCENE["识别业务场景，按产品和场景收窄"]
+    SCENE -->|场景明确| SEARCH["范围内检索 Top-K 相关片段"]
+    SCENE -->|场景不明或置信度不足| REVIEW["输出人工复核提示与原因"]
+    KB --> SEARCH
+    SEARCH --> EVIDENCE["按条款 ID 和原文组装证据"]
+    EVIDENCE --> READY{"证据是否齐全？"}
+    READY -->|证据齐全| DRAFT["生成草稿，核对引用及适用条件"]
+    READY -->|证据不足| REVIEW
+    DRAFT -->|校验通过| ANSWER["输出答案和条款引用"]
+    DRAFT -->|引用或条件未通过校验| REVIEW
+```
+
+| 版本 | 已实现与待配置的环节 |
+| --- | --- |
+| [Dify 可运行版](https://cloud.dify.ai/app/fc0ff981-fcaa-4c5e-8a9b-05888b90ca89/workflow) | 使用预切分的合成条款、规则路由、TF-IDF 检索和确定性摘录。已试跑带引用回答、产品追问和证据不足分支。 |
+| [Dify 原生工作流草稿](https://cloud.dify.ai/app/8daef345-fb39-4a52-93fd-47aade47f1d4/workflow) | 画布包含轻量模型场景分类、知识库 Top 3 检索和基于证据的 LLM 生成。模型及知识库尚未绑定，发布校验还提示分支输出字段重名。 |
+
+[查看 Dify 可运行版的完整画布原图](evidence/dify-workflow.png)
 
 ### Notion 知识库
 
 每行对应一个条款片段，按产品、场景和案例属性组织。「片段包含内容」列展示切分范围。比如 `A-01` 把住院给付、等待期和既往症免责保存在同一个片段里，检索到保障责任时也能一起核对适用条件。
 
-[![Notion 条款片段库，展示产品分组、场景、案例属性和片段包含内容](evidence/notion-chunking.jpg)](evidence/notion-chunking.jpg)
+[![根据 Notion 实际记录排版的青禾医疗 A 条款样例，包含场景、案例属性和片段范围](evidence/notion-chunking.png)](evidence/notion-chunking.png)
 
-两张图均使用合成保单。条款 ID 在 Notion、Dify 和在线 Demo 中对应一致。Dify 原生 Embedding 与 LLM 链路仍待配置模型和知识库。
+图中选取了 Notion 条款库的实际样例记录。条款 ID 在 Notion、Dify 和在线 Demo 中对应一致。[Notion 知识库首页](https://app.notion.com/p/42a86db8cac08000a50cdbe78b10f120) · [条款片段库](https://app.notion.com/p/42a86db8cac081b0ad97c3d6ffda693a?v=42a86db8cac081709f2c000cda81dae9)
+
+Dify 和 Notion 原页面按各自的工作区权限访问。流程图和合成条款展示可在本页直接查看。
 
 ## Python 实现
 
