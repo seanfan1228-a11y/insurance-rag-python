@@ -17,32 +17,15 @@
 
 ### Dify 工作流
 
-从保单准备到问答输出的流程如下。原生版的模型与知识库绑定仍待配置。
+[打开对应的 Dify 工作流画布](https://cloud.dify.ai/app/8daef345-fb39-4a52-93fd-47aade47f1d4/workflow) · [查看原尺寸截图](https://raw.githubusercontent.com/seanfan1228-a11y/insurance-rag-python/main/evidence/dify-workflow.png)
 
-```mermaid
-flowchart TD
-    DOC["保单解析并保留条款层级"] --> CHUNK["按条款边界切分，标注产品、场景和案例属性"]
-    CHUNK --> KB["索引与知识库"]
-    QUERY["用户提问"] --> PRODUCT{"是否识别出唯一产品？"}
-    PRODUCT -->|产品缺失或不明确| ASK["追问产品"]
-    PRODUCT -->|已确认| SCENE["识别业务场景，按产品和场景收窄"]
-    SCENE -->|场景明确| SEARCH["范围内检索 Top-K 相关片段"]
-    SCENE -->|场景不明或置信度不足| REVIEW["输出人工复核提示与原因"]
-    KB --> SEARCH
-    SEARCH --> EVIDENCE["按条款 ID 和原文组装证据"]
-    EVIDENCE --> READY{"证据是否齐全？"}
-    READY -->|证据齐全| DRAFT["生成草稿，核对引用及适用条件"]
-    READY -->|证据不足| REVIEW
-    DRAFT -->|校验通过| ANSWER["输出答案和条款引用"]
-    DRAFT -->|引用或条件未通过校验| REVIEW
-```
+[![Dify 原生工作流原图，展示产品追问、场景复核、知识检索 Top 3、证据核验和答案输出](evidence/dify-workflow.png)](https://raw.githubusercontent.com/seanfan1228-a11y/insurance-rag-python/main/evidence/dify-workflow.png)
 
-| 版本 | 已实现与待配置的环节 |
-| --- | --- |
-| [Dify 可运行版](https://cloud.dify.ai/app/fc0ff981-fcaa-4c5e-8a9b-05888b90ca89/workflow) | 使用预切分的合成条款、规则路由、TF-IDF 检索和确定性摘录。已试跑带引用回答、产品追问和证据不足分支。 |
-| [Dify 原生工作流草稿](https://cloud.dify.ai/app/8daef345-fb39-4a52-93fd-47aade47f1d4/workflow) | 画布包含轻量模型场景分类、知识库 Top 3 检索和基于证据的 LLM 生成。模型及知识库尚未绑定，发布校验还提示分支输出字段重名。 |
+- **产品识别**。规则确认是否只识别到一款产品。产品缺失或提到多款时，输出产品追问。
+- **场景与检索**。判断问题场景并校验范围。场景可检索时执行「知识检索 TOP 3」，随后核对条款 ID 与来源。场景覆盖不足时输出复核原因。
+- **证据与生成**。组装结构化证据。证据齐全时进入「有据生成」并校验引用与适用条件，输出答案或拦截草稿。证据不足时输出追问或复核原因。
 
-[查看 Dify 可运行版的完整画布原图](evidence/dify-workflow.png)
+这是原生工作流草稿。模型及知识库尚未绑定，发布校验提示分支输出字段重名。
 
 ### Notion 知识库
 
