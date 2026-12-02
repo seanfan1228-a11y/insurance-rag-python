@@ -13,6 +13,22 @@
 | 评测 | 在限定路由与全库检索设置下，运行同一套 15 道合成题比较 Top 3、5、8。逐题结果分页，可复跑。 |
 | 技术对照 | 对照简历和面试问答模块三，查看文档解析、路由、检索、上下文、校验与复核。 |
 
+## Dify 与 Notion 成果展示
+
+### Dify 工作流
+
+输入问题后，先按产品和场景收窄检索范围，再做 TF-IDF Top-K 排序和证据组装。证据齐全时生成带条款 ID 的摘录并校验引用，证据有缺口时输出追问或人工复核原因。截图按执行顺序分两行展示 Dify 中可试跑的工作流。
+
+[![Dify 工作流，从产品与场景路由到引用校验和复核分支](evidence/dify-workflow.png)](evidence/dify-workflow.png)
+
+### Notion 知识库
+
+每行对应一个条款片段，按产品、场景和案例属性组织。「片段包含内容」列展示切分范围。比如 `A-01` 把住院给付、等待期和既往症免责保存在同一个片段里，检索到保障责任时也能一起核对适用条件。
+
+[![Notion 条款片段库，展示产品分组、场景、案例属性和片段包含内容](evidence/notion-chunking.jpg)](evidence/notion-chunking.jpg)
+
+两张图均使用合成保单。条款 ID 在 Notion、Dify 和在线 Demo 中对应一致。Dify 原生 Embedding 与 LLM 链路仍待配置模型和知识库。
+
 ## Python 实现
 
 [`insurance_rag/engine.py`](insurance_rag/engine.py) 实现语义条款解析、多级元数据、意图路由、字符二元组 TF-IDF 检索、上下文组装、引用校验和评测。发布前用 `python -m insurance_rag.export_browser` 将引擎导出到 `docs/policy_engine.py`。浏览器加载固定版本的 Pyodide 后，在 Web Worker 中执行该导出文件。HTML/CSS 和 JavaScript 负责布局、切页和渲染。问题和评测均在浏览器内处理。
@@ -32,4 +48,3 @@ python -m http.server 8000 --directory docs
 ```
 
 服务启动后访问 [本地网页](http://localhost:8000/)。GitHub Pages 发布源为 `main` 分支的 `/docs`。
-
