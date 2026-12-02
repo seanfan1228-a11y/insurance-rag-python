@@ -1,0 +1,7 @@
+# Authored Python lives in insurance_rag/. Pages serves its generated export.
+docs/policy_engine.py text eol=lf linguist-generated
+# Count the authored frontend in the Pages directory.
+docs/*.js -linguist-documentation
+docs/*.html -linguist-documentation
+docs/*.css -linguist-documentation
+

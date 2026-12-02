@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="王一帆的保险条款问答工程 Demo。体验 Python 检索、证据追溯、人工复核与离线评测。">
+  <meta name="theme-color" content="#11162d">
+  <title>保险条款问答｜王一帆工程 Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css?v=6">
+  <script type="module" src="./app.js?v=6"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳到工作区</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">YW</span><div><strong>保险条款工作台</strong><span>王一帆 · AI 应用开发</span></div></div>
+      <div class="masthead-actions">
+        <span class="runtime" id="runtime" role="status" aria-live="polite">正在启动 Python</span>
+        <a class="repo" href="https://github.com/seanfan1228-a11y/insurance-rag-python" target="_blank" rel="noopener">GitHub 源码</a>
+      </div>
+    </div>
+  </header>
+  <div class="navigation">
+    <div class="shell">
+      <div class="tab-bar" role="tablist" aria-label="工作区">
+        <button type="button" role="tab" id="tab-lab" aria-controls="lab" aria-selected="true">问答</button>
+        <button type="button" role="tab" id="tab-evidence" aria-controls="evidence" aria-selected="false" tabindex="-1">证据</button>
+        <button type="button" role="tab" id="tab-eval" aria-controls="eval" aria-selected="false" tabindex="-1">评测</button>
+        <button type="button" role="tab" id="tab-design" aria-controls="design" aria-selected="false" tabindex="-1">技术对照</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="workspace" tabindex="-1" class="shell workspace">
+    <noscript><p class="notice">请启用 JavaScript，让浏览器启动 Python 并切换页面。</p></noscript>
+    <div class="notice" id="runtime-error" hidden><p>Python 运行时加载失败，请检查网络后重试。</p><button class="button secondary" id="retry" type="button">重试加载</button></div>
+
+    <section class="view" id="lab" role="tabpanel" aria-labelledby="tab-lab" data-pane="question">
+      <div class="lab-hero">
+        <div class="hero-copy">
+          <p class="hero-label">保险知识库 · RAG</p>
+          <h1>从提问到条款溯源</h1>
+          <p>试问虚构保单，核对保障、等待期和免责条件。</p>
+        </div>
+        <dl class="run-summary" id="run-summary" aria-label="本次运行概览">
+          <div><dt>识别产品</dt><dd>待运行</dd></div>
+          <div><dt>候选召回</dt><dd>待运行</dd></div>
+          <div><dt>出处校验</dt><dd>待运行</dd></div>
+        </dl>
+      </div>
+      <div class="lab-mobile-switch" role="group" aria-label="问答页面">
+        <button type="button" id="lab-question" aria-controls="query-form" aria-pressed="true">提问</button>
+        <button type="button" id="lab-result" aria-controls="response-card" aria-pressed="false">结果</button>
+      </div>
+      <div class="query-layout">
+        <form class="card form-card" id="query-form">
+          <div class="card-header"><h2>选择一个场景</h2></div>
+          <div class="examples" id="examples" role="group" aria-label="示例问题"></div>
+          <label for="question">提问</label>
+          <textarea id="question" rows="3" maxlength="240" placeholder="例如：青禾医疗 A 的住院报销比例是多少？" required></textarea>
+          <fieldset class="query-settings">
+            <legend>检索设置</legend>
+            <label for="top-k">召回数量<select id="top-k"><option value="3">Top 3</option><option value="5">Top 5</option><option value="8">Top 8</option></select></label>
+            <label class="check"><input type="checkbox" id="router" checked><span>限定产品和场景</span></label>
+          </fieldset>
+          <div class="run-actions"><button class="button primary" id="run-query" type="submit" disabled>运行问答</button><span class="minor" id="draft-status" aria-live="polite"></span></div>
+        </form>
+
+        <section class="card response-card" id="response-card" aria-labelledby="answer-title">
+          <div class="card-header"><h2 id="answer-title">回答与引用</h2><span class="status" id="status" role="status">等待运行</span></div>
+          <p id="answer-outdated" class="inline-note" hidden>问题或参数已修改。这里仍显示上次的结果。</p>
+          <p class="explanation" id="reason">Python 就绪后即可运行示例或自己的问题。</p>
+          <p id="compare-result" class="compare-result" role="status" hidden></p>
+          <div class="citation-picker" id="citation-picker" role="group" aria-label="选择引用条款" hidden></div>
+          <div id="references" class="list"></div>
+          <details class="packet" id="handoff" hidden><summary>查看人工复核材料</summary><pre class="code-window" id="review-packet"></pre></details>
+          <div class="response-footer" id="answer-actions" hidden><button class="button secondary" id="retry-top" type="button" hidden></button><button class="button secondary" type="button" data-page="evidence">查看召回轨迹</button></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+      <div class="view-heading evidence-heading"><div><h1>证据检查</h1><p id="previous-question">运行问答后，这里会显示本次问题的证据。</p></div><button type="button" class="button secondary" data-page="lab">回到问答</button></div>
+      <div class="sub-tabs" aria-label="证据类型" role="tablist">
+        <button type="button" id="sub-trace" role="tab" aria-controls="trace" aria-selected="true">召回轨迹</button>
+        <button type="button" id="sub-policy" role="tab" aria-controls="policy" aria-selected="false" tabindex="-1">保单原文</button>
+        <button type="button" id="sub-grounding" role="tab" aria-controls="grounding" aria-selected="false" tabindex="-1">Grounding 校验</button>
+      </div>
+      <section class="card" id="trace" aria-labelledby="sub-trace" role="tabpanel">
+        <div class="card-header"><h2>本次召回</h2><span class="minor" id="retrieval-size"></span></div>
+        <dl id="route-trace" class="facts"></dl>
+        <div class="evidence-grid" id="evidence-grid" hidden>
+          <div id="candidate-picker" class="candidate-picker" role="group" aria-label="选择候选条款"></div>
+          <div id="retrieved" aria-label="候选条款详情"></div>
+        </div>
+        <p class="minor" id="retrieved-empty">运行问答后查看候选条款。</p>
+      </section>
+      <section class="card" id="policy" aria-labelledby="sub-policy" role="tabpanel" hidden>
+        <div class="card-header"><h2>样例保单原文</h2><div class="source-actions">
+          <label for="source-select" class="minor">产品 <select id="source-select"></select></label>
+          <label for="clause-select" class="minor">条款 <select id="clause-select"></select></label>
+        </div></div>
+        <div id="policy-record" tabindex="-1"></div>
+        <details class="packet" id="raw-policy"><summary>查看整份保单</summary><pre class="code-window" id="source-raw"></pre></details>
+      </section>
+      <section class="card" id="grounding" aria-labelledby="sub-grounding" role="tabpanel" hidden>
+        <div class="card-header"><h2>发布前校验</h2><button type="button" id="simulate-draft" class="button secondary" disabled>模拟无依据草稿</button></div>
+        <dl id="guard-trace" class="facts"></dl>
+        <p id="grounding-note" class="explanation" role="status"></p>
+        <blockquote id="fault-example" class="fault" hidden></blockquote>
+        <details class="packet" id="context-panel"><summary>本次上下文与草稿</summary><pre class="code-window" id="context-json"></pre></details>
+      </section>
+    </section>
+
+    <section class="view" id="eval" role="tabpanel" aria-labelledby="tab-eval" hidden>
+      <div class="view-heading"><div><h1>Top-K 对照评测</h1><p>同一套 15 条合成题。固定路由设置，对照命中、答案判定和额外片段。</p></div><button type="button" class="button primary" id="run-eval" disabled>运行评测</button></div>
+      <div class="eval-control"><label class="check"><input id="eval-router" type="checkbox" checked disabled><span>限定产品和场景</span></label><p class="minor" id="eval-config" role="status"></p></div>
+      <div class="metric-grid" id="metrics"></div>
+      <section class="card report" id="eval-details" aria-labelledby="row-title" hidden>
+        <div class="card-header"><h2 id="row-title">逐题结果</h2><label for="eval-k" class="minor">查看配置 <select id="eval-k"><option value="3">Top 3</option><option value="5">Top 5</option><option value="8">Top 8</option></select></label></div>
+        <div id="eval-rows" class="eval-rows"></div>
+        <div class="pager"><span id="page-count" class="minor" role="status"></span><button type="button" class="button secondary" id="prev">上一页</button><button type="button" class="button secondary" id="next">下一页</button></div>
+      </section>
+    </section>
+
+    <section class="view" id="design" role="tabpanel" aria-labelledby="tab-design" hidden>
+      <div class="view-heading"><div><h1>技术对照</h1><p>对应简历和面试问答模块三，逐项查看 Demo 能复核的设计。</p></div><a class="button secondary" href="https://github.com/seanfan1228-a11y/insurance-rag-python/blob/main/insurance_rag/engine.py" target="_blank" rel="noopener">查看 Python 引擎</a></div>
+      <div class="design-grid">
+        <article class="card"><h2>原项目</h2><p>用 Dify 编排文档解析、产品与场景路由、Embedding 检索、证据约束 Prompt、LLM 生成和人工复核。原项目采用 Top 3，100 题人工离线评测的端到端准确率约 92%。</p></article>
+        <article class="card"><h2>网页 Demo</h2><p>Python 在浏览器的后台线程运行，通过 TF-IDF 余弦检索、条款摘录和原文校验展示链路。保单、试问与 15 条评测基准均为合成数据。</p></article>
+      </div>
+      <dl class="card source-map">
+        <div><dt>Q1–Q2 · 六段工作流</dt><dd>解析保单、识别路由、召回条款、组装上下文、校验摘录、引用或复核。</dd></div>
+        <div><dt>Q3–Q4 · 切分与意图路由</dt><dd>保障责任、等待期及免责条件同段保留。关闭路由可以复现相似产品串召回。</dd></div>
+        <div><dt>Q5、Q7 · Top-K 与评测</dt><dd>固定样本与路由，对照 Top 3 / 5 / 8 的命中、判定和额外片段。</dd></div>
+        <div><dt>Q6、Q9 · Grounding 与复核</dt><dd>检查来源、产品和证据完整性。复核材料保留问题、候选和原因。</dd></div>
+        <div><dt>Q8 · 坏例归因</dt><dd>通过数据缺失、召回截断、依据不足和模拟生成幻觉复现四类诊断。</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer><div class="shell">虚构保单 · 在浏览器内运行的 RAG 工程演示</div></footer>
+</body>
+</html>
